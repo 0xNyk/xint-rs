@@ -83,7 +83,9 @@ fn extract_tweet_id(url: &str) -> Option<String> {
     let marker = "status/";
     let start = url.find(marker)? + marker.len();
     let rest = &url[start..];
-    let end = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
+    let end = rest
+        .find(|c: char| !c.is_ascii_digit())
+        .unwrap_or(rest.len());
     if end == 0 {
         return None;
     }
@@ -147,8 +149,8 @@ pub async fn run(args: &EngageArgs, config: &Config, client: &XClient) -> Result
 
     let http = reqwest::Client::new();
 
-    let from_date = twitter::parse_since(since)
-        .map(|ts| ts.split('T').next().unwrap_or("").to_string());
+    let from_date =
+        twitter::parse_since(since).map(|ts| ts.split('T').next().unwrap_or("").to_string());
     let search_query = format!("popular {niche} tweets with many likes");
     let (search_results, _summary, citations) = xai::x_search(
         &http,
@@ -201,7 +203,11 @@ pub async fn run(args: &EngageArgs, config: &Config, client: &XClient) -> Result
     drop(spinner);
     let spinner = Spinner::new("Scanning home feed for niche tweets...");
     {
-        let niche_words: Vec<String> = niche.to_lowercase().split_whitespace().map(String::from).collect();
+        let niche_words: Vec<String> = niche
+            .to_lowercase()
+            .split_whitespace()
+            .map(String::from)
+            .collect();
         let feed_fields = "tweet.fields=created_at,public_metrics,entities,note_tweet&expansions=author_id&user.fields=username,name,public_metrics";
         let feed_path = format!(
             "users/{user_id}/timelines/reverse_chronological?max_results=100&{feed_fields}"
@@ -259,9 +265,17 @@ pub async fn run(args: &EngageArgs, config: &Config, client: &XClient) -> Result
     }
 
     // User timeline
-    if let Ok(timeline) =
-        twitter::get_user_timeline(client, &access_token, user_id, 100, 3, true, true, Some("30d"))
-            .await
+    if let Ok(timeline) = twitter::get_user_timeline(
+        client,
+        &access_token,
+        user_id,
+        100,
+        3,
+        true,
+        true,
+        Some("30d"),
+    )
+    .await
     {
         for t in &timeline {
             let url = t.tweet_url.clone();
