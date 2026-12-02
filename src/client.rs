@@ -47,65 +47,6 @@ pub fn fields_for(level: FieldLevel) -> &'static str {
 // sites get the cheap default automatically.
 pub const FIELDS: &str = MINIMAL_FIELDS;
 
-#[cfg(test)]
-mod field_profile_tests {
-    use super::*;
-
-    #[test]
-    fn minimal_omits_the_truly_extra_fields() {
-        // Recalibrated 2026-05-16: entities + conversation_id are read by
-        // parseTweets on every call, so they MUST stay in MINIMAL.
-        assert!(!MINIMAL_FIELDS.contains("article"));
-        assert!(!MINIMAL_FIELDS.contains("note_tweet"));
-        assert!(!MINIMAL_FIELDS.contains("subscription_type"));
-    }
-
-    #[test]
-    fn minimal_keeps_display_essentials() {
-        assert!(MINIMAL_FIELDS.contains("public_metrics"));
-        assert!(MINIMAL_FIELDS.contains("username"));
-        assert!(MINIMAL_FIELDS.contains("author_id"));
-        assert!(MINIMAL_FIELDS.contains("entities"));
-        assert!(MINIMAL_FIELDS.contains("conversation_id"));
-    }
-
-    #[test]
-    fn standard_adds_connection_status() {
-        assert!(STANDARD_FIELDS.contains("connection_status"));
-        // Still a superset of minimal on the tweet side
-        assert!(STANDARD_FIELDS.contains("entities"));
-        assert!(STANDARD_FIELDS.contains("conversation_id"));
-    }
-
-    #[test]
-    fn extended_has_all_premium_fields() {
-        assert!(EXTENDED_FIELDS.contains("article"));
-        assert!(EXTENDED_FIELDS.contains("note_tweet"));
-        assert!(EXTENDED_FIELDS.contains("connection_status"));
-        assert!(EXTENDED_FIELDS.contains("subscription_type"));
-    }
-
-    #[test]
-    fn fields_for_resolves_correctly() {
-        assert_eq!(fields_for(FieldLevel::Minimal), MINIMAL_FIELDS);
-        assert_eq!(fields_for(FieldLevel::Standard), STANDARD_FIELDS);
-        assert_eq!(fields_for(FieldLevel::Extended), EXTENDED_FIELDS);
-    }
-
-    #[test]
-    fn fields_default_alias_is_minimal() {
-        // Backward-compat alias must be the cheap default so unchanged
-        // callers automatically pick up the savings.
-        assert_eq!(FIELDS, MINIMAL_FIELDS);
-    }
-
-    #[test]
-    fn fieldlevel_default_is_minimal() {
-        let default: FieldLevel = Default::default();
-        assert_eq!(default, FieldLevel::Minimal);
-    }
-}
-
 /// Shared HTTP client for X API calls.
 pub struct XClient {
     http: reqwest::Client,
@@ -445,4 +386,63 @@ async fn handle_json_response(
 
 pub async fn rate_delay() {
     tokio::time::sleep(Duration::from_millis(RATE_DELAY_MS)).await;
+}
+
+#[cfg(test)]
+mod field_profile_tests {
+    use super::*;
+
+    #[test]
+    fn minimal_omits_the_truly_extra_fields() {
+        // Recalibrated 2026-05-16: entities + conversation_id are read by
+        // parseTweets on every call, so they MUST stay in MINIMAL.
+        assert!(!MINIMAL_FIELDS.contains("article"));
+        assert!(!MINIMAL_FIELDS.contains("note_tweet"));
+        assert!(!MINIMAL_FIELDS.contains("subscription_type"));
+    }
+
+    #[test]
+    fn minimal_keeps_display_essentials() {
+        assert!(MINIMAL_FIELDS.contains("public_metrics"));
+        assert!(MINIMAL_FIELDS.contains("username"));
+        assert!(MINIMAL_FIELDS.contains("author_id"));
+        assert!(MINIMAL_FIELDS.contains("entities"));
+        assert!(MINIMAL_FIELDS.contains("conversation_id"));
+    }
+
+    #[test]
+    fn standard_adds_connection_status() {
+        assert!(STANDARD_FIELDS.contains("connection_status"));
+        // Still a superset of minimal on the tweet side
+        assert!(STANDARD_FIELDS.contains("entities"));
+        assert!(STANDARD_FIELDS.contains("conversation_id"));
+    }
+
+    #[test]
+    fn extended_has_all_premium_fields() {
+        assert!(EXTENDED_FIELDS.contains("article"));
+        assert!(EXTENDED_FIELDS.contains("note_tweet"));
+        assert!(EXTENDED_FIELDS.contains("connection_status"));
+        assert!(EXTENDED_FIELDS.contains("subscription_type"));
+    }
+
+    #[test]
+    fn fields_for_resolves_correctly() {
+        assert_eq!(fields_for(FieldLevel::Minimal), MINIMAL_FIELDS);
+        assert_eq!(fields_for(FieldLevel::Standard), STANDARD_FIELDS);
+        assert_eq!(fields_for(FieldLevel::Extended), EXTENDED_FIELDS);
+    }
+
+    #[test]
+    fn fields_default_alias_is_minimal() {
+        // Backward-compat alias must be the cheap default so unchanged
+        // callers automatically pick up the savings.
+        assert_eq!(FIELDS, MINIMAL_FIELDS);
+    }
+
+    #[test]
+    fn fieldlevel_default_is_minimal() {
+        let default: FieldLevel = Default::default();
+        assert_eq!(default, FieldLevel::Minimal);
+    }
 }

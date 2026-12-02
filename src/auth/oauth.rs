@@ -489,8 +489,6 @@ pub fn auth_status(tokens_path: &Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     #[test]
     fn test_basic_auth_header_with_secret() {
         use base64::Engine;

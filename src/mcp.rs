@@ -1879,6 +1879,9 @@ pub async fn run(args: McpArgs, config: &Config, global_policy: PolicyMode) -> a
 }
 
 #[cfg(test)]
+// The env mutex is deliberately held across awaits: these tests mutate process-wide env vars
+// and must not interleave, so the guard serialises the whole test body.
+#[allow(clippy::await_holding_lock)]
 mod tests {
     use super::*;
     use std::env;
