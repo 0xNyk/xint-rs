@@ -1,6 +1,6 @@
 [package]
 name = "xint"
-version = "2026.12.2"
+version = "2026.12.3"
 edition = "2021"
 description = "X Intelligence CLI — search, analyze, and engage on X/Twitter from the terminal"
 license = "MIT"
