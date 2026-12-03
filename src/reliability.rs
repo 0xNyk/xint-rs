@@ -226,9 +226,22 @@ pub fn get_reliability_report(reliability_path: &Path, window_days: u32) -> Reli
 mod tests {
     use super::*;
     use std::path::PathBuf;
+    use std::sync::atomic::AtomicU64;
+
+    static TEST_PATH_SEQ: AtomicU64 = AtomicU64::new(0);
 
     fn test_path() -> PathBuf {
-        let path = PathBuf::from("/tmp/xint-rs-test-reliability.json");
+        // Unique per test/process so parallel tests (and MCP tests that used
+        // the same hardcoded path) cannot clobber each other's JSON.
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let seq = TEST_PATH_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let path = std::env::temp_dir().join(format!(
+            "xint-rs-test-reliability-{}-{nanos}-{seq}.json",
+            std::process::id()
+        ));
         let _ = fs::remove_file(&path);
         path
     }
