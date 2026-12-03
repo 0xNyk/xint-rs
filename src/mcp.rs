@@ -1885,10 +1885,25 @@ pub async fn run(args: McpArgs, config: &Config, global_policy: PolicyMode) -> a
 mod tests {
     use super::*;
     use std::env;
+    use std::sync::atomic::AtomicU64;
     use std::sync::{Mutex, OnceLock};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
     use tokio::sync::oneshot;
+
+    static TEST_PATH_SEQ: AtomicU64 = AtomicU64::new(0);
+
+    fn unique_test_json(prefix: &str) -> PathBuf {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let seq = TEST_PATH_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        std::env::temp_dir().join(format!(
+            "{prefix}-{}-{nanos}-{seq}.json",
+            std::process::id()
+        ))
+    }
 
     fn env_lock() -> &'static Mutex<()> {
         static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
@@ -2006,8 +2021,8 @@ mod tests {
         let server = MCPServer::new(
             PolicyMode::ReadOnly,
             false,
-            PathBuf::from("/tmp/xint-rs-test-costs.json"),
-            PathBuf::from("/tmp/xint-rs-test-reliability.json"),
+            unique_test_json("xint-rs-test-costs"),
+            unique_test_json("xint-rs-test-reliability"),
         );
 
         let result = server
@@ -2068,8 +2083,8 @@ mod tests {
         let server = MCPServer::new(
             PolicyMode::ReadOnly,
             false,
-            PathBuf::from("/tmp/xint-rs-test-costs.json"),
-            PathBuf::from("/tmp/xint-rs-test-reliability.json"),
+            unique_test_json("xint-rs-test-costs"),
+            unique_test_json("xint-rs-test-reliability"),
         );
 
         let err = server
@@ -2107,8 +2122,8 @@ mod tests {
         let server = MCPServer::new(
             PolicyMode::ReadOnly,
             false,
-            PathBuf::from("/tmp/xint-rs-test-costs.json"),
-            PathBuf::from("/tmp/xint-rs-test-reliability.json"),
+            unique_test_json("xint-rs-test-costs"),
+            unique_test_json("xint-rs-test-reliability"),
         );
 
         let err = server
@@ -2134,8 +2149,8 @@ mod tests {
         let server = MCPServer::new(
             PolicyMode::ReadOnly,
             false,
-            PathBuf::from("/tmp/xint-rs-test-costs.json"),
-            PathBuf::from("/tmp/xint-rs-test-reliability.json"),
+            unique_test_json("xint-rs-test-costs"),
+            unique_test_json("xint-rs-test-reliability"),
         );
 
         let result = server
@@ -2152,8 +2167,8 @@ mod tests {
         let server = MCPServer::new(
             PolicyMode::ReadOnly,
             false,
-            PathBuf::from("/tmp/xint-rs-test-costs.json"),
-            PathBuf::from("/tmp/xint-rs-test-reliability.json"),
+            unique_test_json("xint-rs-test-costs"),
+            unique_test_json("xint-rs-test-reliability"),
         );
 
         let result = server
@@ -2178,8 +2193,8 @@ mod tests {
         let server = MCPServer::new(
             PolicyMode::ReadOnly,
             false,
-            PathBuf::from("/tmp/xint-rs-test-costs.json"),
-            PathBuf::from("/tmp/xint-rs-test-reliability.json"),
+            unique_test_json("xint-rs-test-costs"),
+            unique_test_json("xint-rs-test-reliability"),
         );
 
         let err = server
@@ -2203,8 +2218,8 @@ mod tests {
         let server = MCPServer::new(
             PolicyMode::ReadOnly,
             false,
-            PathBuf::from("/tmp/xint-rs-test-costs.json"),
-            PathBuf::from("/tmp/xint-rs-test-reliability.json"),
+            unique_test_json("xint-rs-test-costs"),
+            unique_test_json("xint-rs-test-reliability"),
         );
 
         let err = server
@@ -2224,8 +2239,8 @@ mod tests {
         let mut server = MCPServer::new(
             PolicyMode::ReadOnly,
             false,
-            PathBuf::from("/tmp/xint-rs-test-costs.json"),
-            PathBuf::from("/tmp/xint-rs-test-reliability.json"),
+            unique_test_json("xint-rs-test-costs"),
+            unique_test_json("xint-rs-test-reliability"),
         );
 
         let scenarios: Vec<(&str, &str, bool)> = vec![
