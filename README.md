@@ -450,7 +450,7 @@ Notes behavior is controlled by the canonical script:
 - OAuth tokens: `chmod 600`
 - No telemetry, no phone-home
 
-See [SECURITY.md](docs/security.md).
+See [SECURITY.md](SECURITY.md).
 
 
 
